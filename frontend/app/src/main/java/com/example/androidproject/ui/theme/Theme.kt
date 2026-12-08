@@ -11,6 +11,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
+// Sötét és világos színséma (tartalék, ha a dinamikus szín nem elérhető).
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,
     secondary = PurpleGrey80,
@@ -20,26 +21,21 @@ private val DarkColorScheme = darkColorScheme(
 private val LightColorScheme = lightColorScheme(
     primary = Purple40,
     secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiary = Pink40,
 )
 
+/**
+ * Az app témája: a rendszer beállítása szerint sötét vagy világos, Android 12+ eszközön a háttérkép színeiből képzett dinamikus színekkel.
+ * Ez köré van csomagolva az összes képernyő (MainActivity).
+ */
 @Composable
 fun AndroidProjectTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
+    // A dinamikus szín Android 12-től érhető el
     dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    // Színséma kiválasztása: dinamikus szín, ha elérhető, egyébként a sötét vagy a világos séma.
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current

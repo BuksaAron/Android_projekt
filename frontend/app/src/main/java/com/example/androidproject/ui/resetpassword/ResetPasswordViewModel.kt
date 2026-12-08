@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+// A képernyő állapota: e-mail, töltés, hiba és hogy elment-e a levél.
 data class ResetPasswordUiState(
     val email: String = "",
     val isLoading: Boolean = false,
@@ -17,6 +18,7 @@ data class ResetPasswordUiState(
     val isEmailSent: Boolean = false
 )
 
+// A jelszó-visszaállítás logikája (POST /auth/reset-password-via-email).
 class ResetPasswordViewModel : ViewModel() {
 
     private val repository = AuthRepository()
@@ -28,6 +30,7 @@ class ResetPasswordViewModel : ViewModel() {
         _uiState.update { it.copy(email = value, error = null) }
     }
 
+    // Ellenőrzi az e-mail címet, majd kéri a szervert; siker esetén isEmailSent lesz igaz.
     fun resetPassword() {
         val state = _uiState.value
         val email = state.email.trim()
@@ -56,6 +59,7 @@ class ResetPasswordViewModel : ViewModel() {
         }
     }
 
+    // Kötelező és érvényes formátumú e-mail cím.
     private fun validate(email: String): String? = when {
         email.isEmpty() -> "Email is required"
         !Patterns.EMAIL_ADDRESS.matcher(email).matches() -> "Enter a valid email address"

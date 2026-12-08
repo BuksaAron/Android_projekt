@@ -1,6 +1,7 @@
 package com.example.androidproject
 import kotlinx.serialization.Serializable
 
+// Típusbiztos útvonal-objektumok (régi lab5 minta). Az éles navigáció a NavGraph.kt-beli Screen osztályt használja.
 @Serializable object Login
 @Serializable object Home
 @Serializable object MainGraph

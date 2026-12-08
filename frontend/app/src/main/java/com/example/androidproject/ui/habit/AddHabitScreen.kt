@@ -35,6 +35,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.androidproject.FormHeader
 import com.example.androidproject.categoryEmoji
 
+/**
+ * Új habit felvétele: név, leírás (opcionális), cél és kategória (az ikon alapján választható).
+ * A kategóriákat a szerver adja.
+ */
 @Composable
 fun AddHabitScreen(
     onBack: () -> Unit,
@@ -45,6 +49,7 @@ fun AddHabitScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Mentés után üzenet és visszalépés a Home-ra.
     LaunchedEffect(uiState.isSaved) {
         if (uiState.isSaved) {
             Toast.makeText(context, "Habit created", Toast.LENGTH_SHORT).show()
@@ -52,6 +57,7 @@ fun AddHabitScreen(
         }
     }
 
+    // Hibaüzenet Toast-ban.
     LaunchedEffect(uiState.error) {
         uiState.error?.let { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -69,6 +75,7 @@ fun AddHabitScreen(
         FormHeader("Add habit", "Create a new habit to start tracking.", onBack)
 
         OutlinedTextField(
+            // Szövegmezők: az érték az állapotból jön, a változást a ViewModel kapja.
             value = uiState.name,
             onValueChange = viewModel::onNameChange,
             label = { Text("Name") },
@@ -92,6 +99,7 @@ fun AddHabitScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        // Kategóriaválasztó: vízszintesen görgethető chip-ek emojival.
         Text("Category", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(uiState.categories, key = { it.id }) { category ->
@@ -106,6 +114,7 @@ fun AddHabitScreen(
 
         Spacer(Modifier.height(4.dp))
         Button(
+            // Mentés gomb; mentés közben tiltott és pörgő kör látszik.
             onClick = viewModel::createHabit,
             enabled = !uiState.isSaving && !uiState.isLoadingCategories,
             modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -122,6 +131,7 @@ fun AddHabitScreen(
             }
         }
         TextButton(
+            // Átlépés az ütemezés létrehozásra egy meglévő habithoz.
             onClick = onNavigateToCreateSchedule,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) { Text("Schedule an existing habit") }

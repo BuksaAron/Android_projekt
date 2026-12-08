@@ -46,6 +46,10 @@ import com.example.androidproject.FormHeader
 import com.example.androidproject.categoryEmoji
 
 
+/**
+ * Új ütemezés létrehozása: habit választás, dátum és kezdési idő, időtartam, ismétlés (egyszeri / napi / hétköznapok / hétvégék) és jegyzet.
+ * A Create gomb menti, a Cancel gomb mentés nélkül visszalép.
+ */
 @Composable
 fun CreateScheduleScreen(
     onBack: () -> Unit,
@@ -56,6 +60,7 @@ fun CreateScheduleScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Megnyitáskor betölti a választható habiteket.
     LaunchedEffect(Unit) { viewModel.loadHabits() }
 
     LaunchedEffect(uiState.isSaved) {
@@ -65,6 +70,7 @@ fun CreateScheduleScreen(
         }
     }
 
+    // Az ismétlési minták: a szervernek küldött érték és a megjelenített felirat párjai.
     val repeatOptions = listOf(
         "none" to "Once",
         "daily" to "Daily",
@@ -82,6 +88,7 @@ fun CreateScheduleScreen(
     ) {
         FormHeader("New schedule", "Choose a habit, time, and repeat pattern.", onBack)
 
+        // Habit választó: vízszintesen görgethető chip-ek.
         Text("Habit", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         if (uiState.habits.isEmpty() && !uiState.isLoading) {
             Text(
@@ -101,6 +108,7 @@ fun CreateScheduleScreen(
             }
         }
 
+        // Dátum és idő: a gombokra a rendszer dátum- és időválasztója nyílik.
         Text("When", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             OutlinedButton(
@@ -118,6 +126,7 @@ fun CreateScheduleScreen(
         OutlinedTextField(
             value = uiState.durationMinutes,
             onValueChange = viewModel::onDurationChange,
+            // Időtartam percben (csak számjegyek engedettek).
             label = { Text("Duration (minutes)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -125,6 +134,7 @@ fun CreateScheduleScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        // Ismétlési minta választó.
         Text("Repeat", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(repeatOptions) { (value, label) ->
@@ -147,6 +157,7 @@ fun CreateScheduleScreen(
         )
 
         Button(
+            // Create gomb: elküldi az ütemezést; mentés közben pörgő kör látszik.
             onClick = viewModel::createSchedule,
             enabled = !uiState.isSaving && !uiState.isLoading,
             modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -162,13 +173,22 @@ fun CreateScheduleScreen(
                 Text("Create schedule")
             }
         }
+        // Cancel gomb: elveti az űrlapot és visszalép.
+        OutlinedButton(
+            onClick = onBack,
+            enabled = !uiState.isSaving,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(14.dp)
+        ) { Text("Cancel") }
         TextButton(
+            // Ha nincs megfelelő habit, innen lehet újat felvenni.
             onClick = onNavigateToAddHabit,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         ) { Text("Add another habit") }
     }
 }
 
+// A rendszer dátumválasztó párbeszédablakát nyitja meg, és yyyy-MM-dd formában adja vissza a dátumot.
 private fun showDatePicker(context: Context, currentDate: String, onDateSelected: (String) -> Unit) {
     val calendar = Calendar.getInstance()
     runCatching {
@@ -191,6 +211,7 @@ private fun showDatePicker(context: Context, currentDate: String, onDateSelected
     ).show()
 }
 
+// A rendszer időválasztóját nyitja meg (24 órás), az eredmény HH:mm.
 private fun showTimePicker(context: Context, currentTime: String, onTimeSelected: (String) -> Unit) {
     val parts = currentTime.split(":").mapNotNull { it.toIntOrNull() }
     val hour = parts.getOrNull(0) ?: 9

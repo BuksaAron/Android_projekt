@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+// Az Add Habit képernyő állapota (beírt adatok, kategóriák, a kiválasztott kategória, mentés állapota).
 data class AddHabitUiState(
     val name: String = "",
     val description: String = "",
@@ -23,14 +24,17 @@ data class AddHabitUiState(
     val isSaved: Boolean = false
 )
 
+// Az új habit felvételének logikája.
 class AddHabitViewModel(application: Application) : AndroidViewModel(application) {
     private val habitRepository = HabitRepository()
 
     private val _uiState = MutableStateFlow(AddHabitUiState())
     val uiState: StateFlow<AddHabitUiState> = _uiState.asStateFlow()
 
+    // A ViewModel létrejöttekor betöltjük a kategóriákat.
     init { loadCategories() }
 
+    // Kategóriák lekérése a szerverről; alapértelmezetten az első kategória van kiválasztva.
     fun loadCategories() {
         _uiState.update { it.copy(isLoadingCategories = true, error = null) }
         viewModelScope.launch {
@@ -56,11 +60,13 @@ class AddHabitViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    // Mezőváltozások: frissítik az állapotot és törlik az előző hibát.
     fun onNameChange(value: String) { _uiState.update { it.copy(name = value, error = null) } }
     fun onDescriptionChange(value: String) { _uiState.update { it.copy(description = value, error = null) } }
     fun onGoalChange(value: String) { _uiState.update { it.copy(goal = value, error = null) } }
     fun onCategorySelected(id: Long) { _uiState.update { it.copy(selectedCategoryId = id, error = null) } }
 
+    // Ellenőrzi a kötelező mezőket (név, kategória, cél), majd elküldi a szervernek; siker esetén isSaved lesz igaz.
     fun createHabit() {
         val state = _uiState.value
         if (state.isSaving) return

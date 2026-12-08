@@ -41,6 +41,10 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+/**
+ * Ütemezés szerkesztése: dátum, kezdés és befejezés, időtartam, státusz (Planned / Completed / Skipped), résztvevők és jegyzet.
+ * A kezdés, a vég és az időtartam összefügg: az egyik módosítása átszámolja a másikat.
+ */
 @Composable
 fun EditScheduleScreen(
     scheduleId: Long,
@@ -51,6 +55,7 @@ fun EditScheduleScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Megnyitáskor betölti a szerkesztendő ütemezés adatait.
     LaunchedEffect(scheduleId) { viewModel.load(scheduleId) }
 
     LaunchedEffect(uiState.isSaved) {
@@ -74,12 +79,14 @@ fun EditScheduleScreen(
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
 
+        // Amíg nincs betöltve az ütemezés, csak a pörgő kör látszik.
         if (uiState.isLoading && !uiState.loaded) {
             CircularProgressIndicator(modifier = Modifier.padding(24.dp))
             return@Column
         }
         if (!uiState.loaded) return@Column
 
+        // Dátum, kezdési és befejezési idő; az idő gombokra a rendszer időválasztója nyílik.
         Text("When", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         OutlinedButton(
             onClick = { pickDate(context, uiState.date, viewModel::onDateChange) },
@@ -103,6 +110,7 @@ fun EditScheduleScreen(
         OutlinedTextField(
             value = uiState.durationMinutes,
             onValueChange = viewModel::onDurationChange,
+            // Időtartam percben; módosításkor a befejezési idő automatikusan változik.
             label = { Text("Duration (minutes)") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -110,6 +118,7 @@ fun EditScheduleScreen(
             modifier = Modifier.fillMaxWidth()
         )
 
+        // Státusz választó: Planned (tervezett), Completed (kész), Skipped (kihagyott).
         Text("Status", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(EditScheduleViewModel.STATUSES) { status ->
@@ -122,6 +131,7 @@ fun EditScheduleScreen(
             }
         }
 
+        // Résztvevők: az ✕ gombbal törölhetők (hozzáadás a szerver felé még nincs a felületen).
         Text("Participants", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         if (uiState.participants.isEmpty()) {
             Text(
@@ -144,6 +154,7 @@ fun EditScheduleScreen(
         OutlinedTextField(
             value = uiState.notes,
             onValueChange = viewModel::onNotesChange,
+            // Az ütemezés jegyzete.
             label = { Text("Notes") },
             minLines = 3,
             shape = RoundedCornerShape(14.dp),
@@ -151,6 +162,7 @@ fun EditScheduleScreen(
         )
 
         Button(
+            // Mentés: a változtatásokat PATCH kéréssel küldi a szervernek.
             onClick = { viewModel.save(scheduleId) },
             enabled = !uiState.isSaving,
             modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -169,6 +181,7 @@ fun EditScheduleScreen(
     }
 }
 
+// A rendszer dátumválasztója.
 private fun pickDate(context: Context, currentDate: String, onDateSelected: (String) -> Unit) {
     val calendar = Calendar.getInstance()
     runCatching {
@@ -191,6 +204,7 @@ private fun pickDate(context: Context, currentDate: String, onDateSelected: (Str
     ).show()
 }
 
+// A rendszer időválasztója (24 órás).
 private fun pickTime(context: Context, currentTime: String, onTimeSelected: (String) -> Unit) {
     val parts = currentTime.split(":").mapNotNull { it.toIntOrNull() }
     val hour = parts.getOrNull(0) ?: 9

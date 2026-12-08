@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Locale
 
+// A szerkesztő képernyő állapota; a loaded jelzi, hogy az adatok már betöltődtek.
 data class EditScheduleUiState(
     val loaded: Boolean = false,
     val isLoading: Boolean = true,
@@ -30,12 +31,14 @@ data class EditScheduleUiState(
     val notes: String = ""
 )
 
+// Az ütemezés szerkesztésének logikája.
 class EditScheduleViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = ScheduleRepository()
 
     private val _uiState = MutableStateFlow(EditScheduleUiState())
     val uiState: StateFlow<EditScheduleUiState> = _uiState.asStateFlow()
 
+    // Az ütemezés betöltése, és a mezők kitöltése belőle (idő, időtartam, státusz, résztvevők, jegyzet). Csak egyszer tölt be.
     fun load(id: Long) {
         if (_uiState.value.loaded) return
         _uiState.update { it.copy(isLoading = true, error = null) }
@@ -76,6 +79,7 @@ class EditScheduleViewModel(application: Application) : AndroidViewModel(applica
     fun onDateChange(value: String) {
         _uiState.update { it.copy(date = value, error = null) }
     }
+    // A kezdés változásakor a befejezést az időtartam alapján újraszámolja.
     fun onStartTimeChange(value: String) {
         _uiState.update { state ->
             val duration = state.durationMinutes.toIntOrNull()
@@ -87,6 +91,7 @@ class EditScheduleViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    // A befejezés változásakor az időtartamot számolja újra.
     fun onEndTimeChange(value: String) {
         _uiState.update { state ->
             val diff = diffMinutes(state.startTime, value)
@@ -98,6 +103,7 @@ class EditScheduleViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    // Az időtartam változásakor a befejezési időt számolja újra.
     fun onDurationChange(value: String) {
         if (!value.all { it.isDigit() }) return
         _uiState.update { state ->
@@ -118,12 +124,14 @@ class EditScheduleViewModel(application: Application) : AndroidViewModel(applica
         _uiState.update { it.copy(notes = value, error = null) }
     }
 
+    // Egy résztvevő eltávolítása a listából (mentéskor kerül a szerverre).
     fun removeParticipant(id: Long) {
         _uiState.update { state ->
             state.copy(participants = state.participants.filterNot { it.id == id }, error = null)
         }
     }
 
+    // Ellenőrzi az adatokat, ISO időket készít, és elküldi a módosítást (PATCH /schedule/{id}); siker esetén isSaved igaz.
     fun save(id: Long) {
         val state = _uiState.value
         if (state.isSaving) return
@@ -168,6 +176,7 @@ class EditScheduleViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    // Segédfüggvények az idő számolásához: HH:mm -> percek, percek -> HH:mm, két idő különbsége.
     private fun toMinutes(time: String): Int? {
         val parts = time.split(":").mapNotNull { it.toIntOrNull() }
         if (parts.size < 2) return null
@@ -186,6 +195,7 @@ class EditScheduleViewModel(application: Application) : AndroidViewModel(applica
     }
 
     companion object {
+        // A szerver által elfogadott státuszértékek.
         const val STATUS_PLANNED = "Planned"
         const val STATUS_COMPLETED = "Completed"
         const val STATUS_SKIPPED = "Skipped"

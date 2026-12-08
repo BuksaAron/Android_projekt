@@ -3,6 +3,7 @@ package com.example.androidproject.network.models
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+// Ütemezés módosítása (PATCH): csak a nem null mezők kerülnek a kérésbe, így részleges módosítás lehetséges.
 @Serializable
 data class UpdateScheduleRequest(
     @SerialName("start_time") val startTime: String? = null,

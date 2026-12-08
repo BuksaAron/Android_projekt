@@ -19,6 +19,11 @@ import com.example.androidproject.network.models.HabitResponse
 import com.example.androidproject.network.models.ScheduleResponse
 import com.example.androidproject.utils.DateTimeUtils
 
+/**
+ * Újrahasznosítható felületi elemek a Home és más képernyők számára.
+ * 
+ * A kategória neve alapján színt ad (ismeretlen kategória: szürke).
+ */
 fun categoryColor(name: String?): Color = when (name?.lowercase()) {
     "exercise" -> Color(0xFFEF6C57)
     "reading" -> Color(0xFF6C8EF5)
@@ -29,6 +34,7 @@ fun categoryColor(name: String?): Color = when (name?.lowercase()) {
     else -> Color(0xFF8E9AAF)
 }
 
+// A kategória neve alapján emoji ikont ad.
 fun categoryEmoji(name: String?): String = when (name?.lowercase()) {
     "exercise" -> "🏋️"
     "reading" -> "📚"
@@ -39,6 +45,7 @@ fun categoryEmoji(name: String?): String = when (name?.lowercase()) {
     else -> "⭐"
 }
 
+// Szakaszcím számlálóval (pl. Today's schedule 3).
 @Composable
 fun SectionHeader(title: String, count: Int? = null, modifier: Modifier = Modifier) {
     Row(
@@ -60,11 +67,12 @@ fun SectionHeader(title: String, count: Int? = null, modifier: Modifier = Modifi
     }
 }
 
+// Az ütemezés státuszának színes címkéje: Done (zöld), Skipped (piros), egyébként Planned (kék).
 @Composable
 fun StatusChip(status: String?) {
     val (label, color) = when (status?.lowercase()) {
         "completed", "done" -> "Done" to Color(0xFF4CAF7A)
-        "missed", "skipped" -> "Missed" to Color(0xFFEF6C57)
+        "skipped", "missed" -> "Skipped" to Color(0xFFEF6C57)
         else -> "Planned" to Color(0xFF6C8EF5)
     }
     Box(
@@ -77,6 +85,7 @@ fun StatusChip(status: String?) {
     }
 }
 
+// Lekerekített négyzet a kategória emojijával.
 @Composable
 private fun CategoryBadge(categoryName: String?, size: Int = 44) {
     val accent = categoryColor(categoryName)
@@ -91,6 +100,7 @@ private fun CategoryBadge(categoryName: String?, size: Int = 44) {
     }
 }
 
+// Egy ütemezés kártyája: kezdési idő és időtartam, kategória-jelvény, habit neve, jegyzet és a státusz.
 @Composable
 fun ScheduleCard(schedule: ScheduleResponse, modifier: Modifier = Modifier) {
     val habit = schedule.habit
@@ -147,6 +157,7 @@ fun ScheduleCard(schedule: ScheduleResponse, modifier: Modifier = Modifier) {
     }
 }
 
+// Egy habit kártyája: név, kategória, leírás és a cél.
 @Composable
 fun HabitCard(habit: HabitResponse, modifier: Modifier = Modifier) {
     val accent = categoryColor(habit.category.name)
@@ -181,6 +192,7 @@ fun HabitCard(habit: HabitResponse, modifier: Modifier = Modifier) {
     }
 }
 
+// Űrlap-képernyők fejléce: vissza nyíl, cím és alcím.
 @Composable
 fun FormHeader(title: String, subtitle: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {

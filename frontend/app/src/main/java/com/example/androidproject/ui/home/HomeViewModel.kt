@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+// A Home képernyő állapota: a mai dátum, töltés, a mai ütemezések, a habitek és az esetleges hiba.
 data class HomeUiState(
     val today: String = DateTimeUtils.todayDate(),
     val isLoading: Boolean = true,
@@ -22,6 +23,7 @@ data class HomeUiState(
     val error: String? = null
 )
 
+// A Home adatainak betöltése.
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val habitRepository = HabitRepository()
     private val scheduleRepository = ScheduleRepository()
@@ -29,11 +31,16 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
+    /**
+     * Egyszerre (párhuzamosan) kéri le a habiteket és a mai ütemezéseket.
+     * Az ütemezéseket a kezdési idő szerint rendezi, hogy időrendben jelenjenek meg.
+     */
     fun loadToday() {
         val today = DateTimeUtils.todayDate()
         _uiState.update { it.copy(today = today, isLoading = true, error = null) }
 
         viewModelScope.launch {
+            // Két párhuzamos hívás: az async miatt nem várnak egymásra.
             val habitsDeferred = async { habitRepository.getHabits() }
             val schedulesDeferred = async { scheduleRepository.getScheduleByDay(today) }
 

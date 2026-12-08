@@ -2,6 +2,7 @@ package com.example.androidproject.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+// Az alap színpaletta (világos és sötét változat). Az app Android 12+ eszközön a rendszer saját dinamikus színeit használja.
 val Purple80 = Color(0xFFD0BCFF)
 val PurpleGrey80 = Color(0xFFCCC2DC)
 val Pink80 = Color(0xFFEFB8C8)

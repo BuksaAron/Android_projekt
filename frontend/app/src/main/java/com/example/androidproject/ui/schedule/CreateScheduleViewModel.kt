@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+// Az Új ütemezés képernyő állapota (habitek, a választott habit, dátum, idő, időtartam, ismétlés, jegyzet, mentés állapota).
 data class CreateScheduleUiState(
     val habits: List<HabitResponse> = emptyList(),
     val selectedHabitId: Long? = null,
@@ -27,6 +28,7 @@ data class CreateScheduleUiState(
     val isSaved: Boolean = false
 ) {
     companion object {
+        // Az ismétlési minták szervernek küldött értékei.
         const val REPEAT_NONE = "none"
         const val REPEAT_DAILY = "daily"
         const val REPEAT_WEEKDAYS = "weekdays"
@@ -34,6 +36,7 @@ data class CreateScheduleUiState(
     }
 }
 
+// Az ütemezés létrehozásának logikája.
 class CreateScheduleViewModel(application: Application) : AndroidViewModel(application) {
     private val habitRepository = HabitRepository()
     private val scheduleRepository = ScheduleRepository()
@@ -41,6 +44,7 @@ class CreateScheduleViewModel(application: Application) : AndroidViewModel(appli
     private val _uiState = MutableStateFlow(CreateScheduleUiState())
     val uiState: StateFlow<CreateScheduleUiState> = _uiState.asStateFlow()
 
+    // Habitek betöltése; alapból az első habit van kijelölve.
     fun loadHabits() {
         _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
@@ -66,6 +70,7 @@ class CreateScheduleViewModel(application: Application) : AndroidViewModel(appli
     fun onDateChange(value: String) { _uiState.update { it.copy(date = value, error = null) } }
     fun onStartTimeChange(value: String) { _uiState.update { it.copy(startTime = value, error = null) } }
 
+    // Az időtartam mezőbe csak számjegyek írhatók.
     fun onDurationChange(value: String) {
         if (value.all { it.isDigit() }) {
             _uiState.update { it.copy(durationMinutes = value, error = null) }
@@ -75,6 +80,10 @@ class CreateScheduleViewModel(application: Application) : AndroidViewModel(appli
     fun onRepeatPatternChange(value: String) { _uiState.update { it.copy(repeatPattern = value, error = null) } }
     fun onNotesChange(value: String) { _uiState.update { it.copy(notes = value, error = null) } }
 
+    /**
+     * Ellenőrzi az adatokat, ISO időt készít (a szerver ezt várja), és kiszámolja a befejezési időt.
+     * Ha az ismétlés "none", egyszeri (custom) ütemezést hoz létre, egyébként ismétlődőt 30 napra.
+     */
     fun createSchedule() {
         val state = _uiState.value
         if (state.isSaving) return

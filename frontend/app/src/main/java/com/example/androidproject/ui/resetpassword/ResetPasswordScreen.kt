@@ -29,6 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+/**
+ * Jelszó-visszaállítás képernyő: a felhasználó megadja a regisztrált e-mail címét, a szerver új jelszót generál és elküldi e-mailben.
+ * Jelenleg nincs bekötve a navigációba, mert a backend Mailjet beállítása hiányzik.
+ */
 @Composable
 fun ResetPasswordScreen(
     onNavigateToLogin: () -> Unit,
@@ -52,6 +56,7 @@ fun ResetPasswordScreen(
         Text("Reset password", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(16.dp))
 
+        // Sikeres kérés után tájékoztató szöveg és gomb a bejelentkezéshez; előtte az e-mail beviteli mező látszik.
         if (uiState.isEmailSent) {
             Text(
                 text = "A new password has been generated and sent to your email.",
@@ -80,6 +85,7 @@ fun ResetPasswordScreen(
             Spacer(Modifier.height(16.dp))
 
             Button(
+                // Küldés gomb: elindítja a jelszó-visszaállítást.
                 onClick = viewModel::resetPassword,
                 enabled = !uiState.isLoading,
                 modifier = Modifier.fillMaxWidth()

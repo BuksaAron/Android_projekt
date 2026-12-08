@@ -28,7 +28,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.material3.OutlinedButton
 
+/**
+ * Regisztrációs képernyő: felhasználónév, e-mail, jelszó és jelszó-megerősítés.
+ * Ha a két jelszó nem egyezik, mindkét jelszó mező piros keretet kap, és a megerősítő mező alatt magyarázó szöveg jelenik meg.
+ */
 @Composable
 fun RegisterScreen(
     onRegisterSuccess: () -> Unit,
@@ -39,6 +44,7 @@ fun RegisterScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Sikeres regisztráció után üzenet és átlépés a Home-ra.
     LaunchedEffect(uiState.isRegistered) {
         if (uiState.isRegistered) {
             Toast.makeText(context, "Registration successful!", Toast.LENGTH_SHORT).show()
@@ -46,6 +52,7 @@ fun RegisterScreen(
         }
     }
 
+    // Hibát Toast-ban jelenítjük meg.
     LaunchedEffect(uiState.error) {
         uiState.error?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
     }
@@ -87,6 +94,26 @@ fun RegisterScreen(
             label = { Text("Password") },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            // Piros keret, ha a jelszavak nem egyeznek.
+            isError = uiState.passwordsMismatch,
+            enabled = !uiState.isLoading,
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = uiState.confirmPassword,
+            onValueChange = viewModel::onConfirmPasswordChange,
+            // Jelszó megerősítése.
+            label = { Text("Confirm password") },
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            isError = uiState.passwordsMismatch,
+            // A mező alatti tippszöveg csak eltérés esetén látszik.
+            supportingText = if (uiState.passwordsMismatch) {
+                { Text("Passwords do not match") }
+            } else null,
             enabled = !uiState.isLoading,
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
@@ -94,6 +121,7 @@ fun RegisterScreen(
         Spacer(Modifier.height(16.dp))
 
         Button(
+            // Regisztráció gomb; közben pörgő kör látszik.
             onClick = viewModel::register,
             enabled = !uiState.isLoading,
             modifier = Modifier.fillMaxWidth()
@@ -109,6 +137,18 @@ fun RegisterScreen(
             }
         }
 
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedButton(
+            // Regisztráció Google fiókkal.
+            onClick = { viewModel.signInWithGoogle(context) },
+            enabled = !uiState.isLoading,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Sign up with Google")
+        }
+
+        // Vissza a bejelentkezéshez, ha már van fiókja.
         TextButton(onClick = onNavigateToLogin) {
             Text("Already have an account? Log in")
         }

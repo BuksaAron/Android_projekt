@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+// A részletek képernyő állapota (az ütemezés, jegyzet-szerkesztés és törlés állapota).
 data class ScheduleDetailsUiState(
     val schedule: ScheduleResponse? = null,
     val isLoading: Boolean = true,
@@ -24,12 +25,14 @@ data class ScheduleDetailsUiState(
     val isDeleted: Boolean = false
 )
 
+// Az ütemezés betöltése, a jegyzet szerkesztése és a törlés logikája.
 class ScheduleDetailsViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = ScheduleRepository()
 
     private val _uiState = MutableStateFlow(ScheduleDetailsUiState())
     val uiState: StateFlow<ScheduleDetailsUiState> = _uiState.asStateFlow()
 
+    // Az ütemezés betöltése a szerverről.
     fun load(id: Long) {
         _uiState.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
@@ -45,6 +48,7 @@ class ScheduleDetailsViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
+    // Jegyzet-szerkesztés indítása: a vázlat a mostani jegyzet.
     fun startEditNotes() {
         _uiState.update { it.copy(isEditingNotes = true, notesDraft = it.schedule?.notes.orEmpty()) }
     }
@@ -57,6 +61,7 @@ class ScheduleDetailsViewModel(application: Application) : AndroidViewModel(appl
         _uiState.update { it.copy(isEditingNotes = false, notesDraft = "") }
     }
 
+    // A jegyzet mentése (PATCH); a válaszból hiányzó adatokat (habit, haladás, résztvevők) a korábbi állapotból pótolja.
     fun saveNotes() {
         val state = _uiState.value
         val current = state.schedule ?: return
@@ -91,6 +96,7 @@ class ScheduleDetailsViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
+    // Megnyitja a törlés megerősítő ablakot.
     fun requestDelete() {
         _uiState.update { it.copy(showDeleteDialog = true) }
     }
@@ -99,6 +105,7 @@ class ScheduleDetailsViewModel(application: Application) : AndroidViewModel(appl
         _uiState.update { it.copy(showDeleteDialog = false) }
     }
 
+    // Törlés a szerveren; siker esetén isDeleted igaz, a képernyő visszalép.
     fun confirmDelete() {
         val state = _uiState.value
         val current = state.schedule ?: return

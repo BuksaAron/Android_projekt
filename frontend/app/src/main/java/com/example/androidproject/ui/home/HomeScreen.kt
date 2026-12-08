@@ -38,6 +38,10 @@ import com.example.androidproject.network.models.ScheduleResponse
 import com.example.androidproject.utils.DateTimeUtils
 import com.example.androidproject.utils.HomeViewModel
 
+/**
+ * Főképernyő: a mai napra tervezett ütemezések (időrendben, státusszal) és a habitek listája.
+ * Innen érhető el az új habit felvétele, az új ütemezés és az ütemezés részletei.
+ */
 @Composable
 fun HomeScreen(
     onAddHabit: () -> Unit,
@@ -47,8 +51,10 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    // A képernyő megjelenésekor betölti a mai adatokat (visszalépéskor is frissül).
     LaunchedEffect(Unit) { viewModel.loadToday() }
 
+    // Görgethető lista: csak a látható elemeket rajzolja ki.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -62,6 +68,7 @@ fun HomeScreen(
             ) {
                 Column {
                     Text(
+                        // Cím és a mai dátum; mellette frissítés gomb, betöltés közben pörgő kör.
                         "Today",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
@@ -82,6 +89,7 @@ fun HomeScreen(
 
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Gyors műveletek: új habit felvétele és új ütemezés létrehozása.
                 FilledTonalButton(
                     onClick = onAddHabit,
                     modifier = Modifier.weight(1f).height(62.dp),
@@ -95,6 +103,7 @@ fun HomeScreen(
             }
         }
 
+        // Hibakártya, ha a betöltés nem sikerült.
         uiState.error?.let { message ->
             item {
                 Card(
@@ -113,6 +122,7 @@ fun HomeScreen(
             }
         }
 
+        // A mai ütemezések; kattintásra megnyílnak a részletek.
         item { SectionHeader("Today's schedule", uiState.schedules.size) }
         if (uiState.schedules.isEmpty() && !uiState.isLoading) {
             item { EmptyHint("Nothing scheduled today", "Tap “New schedule” to plan something.") }
@@ -126,6 +136,7 @@ fun HomeScreen(
             }
         }
 
+        // A felhasználó habitjei.
         item { SectionHeader("Your habits", uiState.habits.size) }
         if (uiState.habits.isEmpty() && !uiState.isLoading) {
             item { EmptyHint("No habits yet", "Tap “Add habit” to create your first one.") }
@@ -135,6 +146,7 @@ fun HomeScreen(
     }
 }
 
+// Üres lista esetén megjelenő útmutató kártya.
 @Composable
 private fun EmptyHint(title: String, subtitle: String) {
     Card(

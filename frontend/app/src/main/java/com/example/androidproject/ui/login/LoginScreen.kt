@@ -28,18 +28,23 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.material3.OutlinedButton
 
+/**
+ * Bejelentkező képernyő: e-mail, jelszó, belépés gomb, Google belépés és link a regisztrációhoz.
+ * A felület csak megjeleníti a ViewModel állapotát (uiState), a logika a LoginViewModel-ben van.
+ */
 @Composable
 fun LoginScreen(
     onLoginSuccess: () -> Unit,
     onNavigateToRegister: () -> Unit,
-    onNavigateToResetPassword: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
+    // Sikeres belépéskor üzenet és továbblépés a Home-ra.
     LaunchedEffect(uiState.isLoggedIn) {
         if (uiState.isLoggedIn) {
             Toast.makeText(context, "Success!", Toast.LENGTH_SHORT).show()
@@ -47,6 +52,7 @@ fun LoginScreen(
         }
     }
 
+    // Hiba esetén Toast üzenetben mutatjuk a szöveget.
     LaunchedEffect(uiState.error) {
         uiState.error?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
     }
@@ -62,6 +68,7 @@ fun LoginScreen(
         Spacer(Modifier.height(16.dp))
 
         OutlinedTextField(
+            // E-mail mező: az érték az uiState-ből jön, a változást a ViewModel kapja meg (egyirányú adatfolyam).
             value = uiState.email,
             onValueChange = viewModel::onEmailChange,
             label = { Text("Email") },
@@ -76,6 +83,7 @@ fun LoginScreen(
             value = uiState.password,
             onValueChange = viewModel::onPasswordChange,
             label = { Text("Password") },
+            // A jelszó karakterei pontokkal jelennek meg.
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             enabled = !uiState.isLoading,
@@ -85,6 +93,7 @@ fun LoginScreen(
         Spacer(Modifier.height(16.dp))
 
         Button(
+            // Belépés gomb; közben a pörgő kör látszik és a mezők le vannak tiltva.
             onClick = viewModel::login,
             enabled = !uiState.isLoading,
             modifier = Modifier.fillMaxWidth()
@@ -100,10 +109,18 @@ fun LoginScreen(
             }
         }
 
-        TextButton(onClick = onNavigateToResetPassword) {
-            Text("Forgot password?")
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedButton(
+            // Google belépés: megnyílik a fiókválasztó.
+            onClick = { viewModel.signInWithGoogle(context) },
+            enabled = !uiState.isLoading,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Continue with Google")
         }
 
+        // Átlépés a regisztrációs képernyőre.
         TextButton(onClick = onNavigateToRegister) {
             Text("Register")
         }

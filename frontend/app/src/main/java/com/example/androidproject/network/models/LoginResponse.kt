@@ -2,6 +2,8 @@ package com.example.androidproject.network.models
 
 import kotlinx.serialization.Serializable
 
+// A bejelentkezés / regisztráció / Google belépés válasza: üzenet, felhasználó és tokenek.
+// A két getter a tokeneket kényelmesen elérhetővé teszi.
 @Serializable
 data class LoginResponse(
     val message: String? = null,

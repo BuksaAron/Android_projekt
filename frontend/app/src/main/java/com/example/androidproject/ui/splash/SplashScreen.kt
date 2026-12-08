@@ -18,6 +18,10 @@ import androidx.compose.ui.draw.scale
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
+/**
+ * Indító képernyő: animált cím, közben a ViewModel eldönti, hogy az automatikus bejelentkezés sikerült-e.
+ * Siker esetén a Home-ra, egyébként a Login-ra navigál.
+ */
 @Composable
 fun SplashScreen(
     onNavigateToHome: () -> Unit,
@@ -25,8 +29,10 @@ fun SplashScreen(
     modifier: Modifier = Modifier,
     viewModel: SplashViewModel = viewModel()
 ) {
+    // A ViewModel döntése (Home / Login); amíg null, még dolgozik az ellenőrzés.
     val destination by viewModel.destination.collectAsStateWithLifecycle()
 
+    // Animációs értékek: áttetszőség és méret (0,8-ról 1-re nő, közben előtűnik).
     val alpha = remember { Animatable(0f) }
     val scale = remember { Animatable(0.8f) }
 
@@ -37,6 +43,7 @@ fun SplashScreen(
         scale.animateTo(1f, tween(durationMillis = 900, easing = FastOutSlowInEasing))
     }
 
+    // Amint megvan a döntés, meghívja a megfelelő navigációs callback-et.
     LaunchedEffect(destination) {
         when (destination) {
             SplashDestination.Home -> onNavigateToHome()
@@ -50,6 +57,7 @@ fun SplashScreen(
         contentAlignment = Alignment.Center
     ) {
         Text(
+            // A kijelzett cím.
             text = "AndroidProject", // cseréld az app nevére
             style = MaterialTheme.typography.displaySmall,
             modifier = Modifier

@@ -3,9 +3,16 @@ package com.example.androidproject.network.models
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/**
+ * A szerverrel cserélt adatmodellek (DTO-k). A @Serializable miatt a kotlinx.serialization ezekből készít JSON-t és vissza.
+ * A @SerialName a szerver snake_case mezőnevét köti a Kotlin camelCase nevéhez.
+ * 
+ * Habit kategória (id, név, ikon URL).
+ */
 @kotlinx.serialization.Serializable
 data class HabitCategory(val id: Long, val name: String, val iconUrl: String? = null)
 
+// Egy habit a szerver válaszában (név, leírás, kategória, cél).
 @kotlinx.serialization.Serializable
 data class HabitResponse(
     val id: Long,
@@ -17,6 +24,7 @@ data class HabitResponse(
     @SerialName("updated_at") val updatedAt: String? = null
 )
 
+// Új habit létrehozásának kérés-törzse (POST /habit).
 @kotlinx.serialization.Serializable
 data class CreateHabitRequest(
     val name: String,
@@ -25,6 +33,7 @@ data class CreateHabitRequest(
     val goal: String
 )
 
+// Az ütemezés egy résztvevője (partner).
 @Serializable
 data class ParticipantDto(
     val id: Long,
@@ -33,6 +42,7 @@ data class ParticipantDto(
     @SerialName("profile_image") val profileImage: String? = null
 )
 
+// Egy haladás-bejegyzés: dátum, rögzített idő, jegyzet, teljesítette-e.
 @kotlinx.serialization.Serializable
 data class ProgressResponseDto(
     val id: Long,
@@ -45,6 +55,7 @@ data class ProgressResponseDto(
     @SerialName("updated_at") val updatedAt: String? = null
 )
 
+// Egy ütemezés: idők, státusz (Planned / Completed / Skipped), jegyzet, résztvevők, a hozzá tartozó habit és a korábbi haladások.
 @kotlinx.serialization.Serializable
 data class ScheduleResponse(
     val id: Long,
@@ -64,6 +75,7 @@ data class ScheduleResponse(
     @SerialName("is_participant_only") val isParticipantOnly: Boolean = false
 )
 
+// Ismétlődő ütemezés kérése: a repeatPattern (none / daily / weekdays / weekends) és a repeatDays (hány napra) adja meg az ismétlést.
 @kotlinx.serialization.Serializable
 data class CreateRecurringScheduleRequest(
     val habitId: Long,
@@ -77,6 +89,7 @@ data class CreateRecurringScheduleRequest(
     val notes: String? = null
 )
 
+// Egyszeri ütemezés kérése egy konkrét dátumra.
 @kotlinx.serialization.Serializable
 data class CreateCustomScheduleRequest(
     val habitId: Long,

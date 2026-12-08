@@ -50,20 +50,28 @@ import com.example.androidproject.network.models.ProgressResponseDto
 import com.example.androidproject.network.models.ScheduleResponse
 import com.example.androidproject.utils.DateTimeUtils
 
+/**
+ * Egy ütemezés részletei: habit, időpont és státusz, haladás sáv, résztvevők, jegyzet (helyben szerkeszthető) és a korábbi tevékenységek.
+ * A három pontos menüből érhető el a haladás rögzítése, a szerkesztés és a törlés (megerősítéssel).
+ */
 @Composable
 fun ScheduleDetailsScreen(
     scheduleId: Long,
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
+    onAddProgress: (Long) -> Unit,
     onDeleted: () -> Unit,
     viewModel: ScheduleDetailsViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    // A három pontos menü nyitott-e.
     var menuExpanded by remember { mutableStateOf(false) }
 
+    // Megnyitáskor betölti az ütemezést.
     LaunchedEffect(scheduleId) { viewModel.load(scheduleId) }
 
+    // Sikeres törlés után üzenet és visszalépés.
     LaunchedEffect(uiState.isDeleted) {
         if (uiState.isDeleted) {
             Toast.makeText(context, "Schedule deleted", Toast.LENGTH_SHORT).show()
@@ -88,10 +96,18 @@ fun ScheduleDetailsScreen(
                     IconButton(onClick = { menuExpanded = true }) {
                         Icon(Icons.Default.MoreVert, contentDescription = "Options")
                     }
+                    // Opciók menü: Add progress, Edit schedule, Delete schedule.
                     DropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false }
                     ) {
+                        DropdownMenuItem(
+                            text = { Text("Add progress") },
+                            onClick = {
+                                menuExpanded = false
+                                onAddProgress(scheduleId)
+                            }
+                        )
                         DropdownMenuItem(
                             text = { Text("Edit schedule") },
                             onClick = {
@@ -111,6 +127,7 @@ fun ScheduleDetailsScreen(
             }
         }
 
+        // Hibakártya, ha a betöltés vagy a mentés nem sikerült.
         uiState.error?.let { message ->
             Card(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
@@ -133,9 +150,15 @@ fun ScheduleDetailsScreen(
                 }
             }
         } else {
+            // A kártyák sorban: habit, időpont, haladás, résztvevők, jegyzet, korábbi tevékenységek.
             HabitCard(schedule)
             TimeCard(schedule)
             ProgressCard(schedule)
+            OutlinedButton(
+                onClick = { onAddProgress(scheduleId) },
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(14.dp)
+            ) { Text("Add progress") }
             ParticipantsCard(schedule)
 
             NotesCard(
@@ -153,6 +176,7 @@ fun ScheduleDetailsScreen(
         }
     }
 
+    // Törlés megerősítő ablak (Are you sure?).
     if (uiState.showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { if (!uiState.isDeleting) viewModel.dismissDelete() },
@@ -179,6 +203,7 @@ fun ScheduleDetailsScreen(
     }
 }
 
+// Közös keret a szakaszoknak (cím és tartalom).
 @Composable
 private fun SectionCard(title: String, content: @Composable () -> Unit) {
     Card(
@@ -195,6 +220,7 @@ private fun SectionCard(title: String, content: @Composable () -> Unit) {
     }
 }
 
+// A habit neve, célja és leírása.
 @Composable
 private fun HabitCard(schedule: ScheduleResponse) {
     val habit = schedule.habit ?: return
@@ -215,6 +241,7 @@ private fun HabitCard(schedule: ScheduleResponse) {
     }
 }
 
+// Dátum, idősáv, időtartam és státusz.
 @Composable
 private fun TimeCard(schedule: ScheduleResponse) {
     val dateText = (schedule.date ?: schedule.startTime).orEmpty().take(10)
@@ -233,6 +260,7 @@ private fun TimeCard(schedule: ScheduleResponse) {
     }
 }
 
+// Mennyire teljesült az ütemezés (0-1): a teljesített haladás-bejegyzések aránya; ha nincs bejegyzés, a státusz alapján 0 vagy 1.
 private fun completionFraction(schedule: ScheduleResponse): Float {
     if (schedule.progress.isEmpty()) {
         return if (schedule.status.equals("Completed", ignoreCase = true)) 1f else 0f
@@ -240,6 +268,7 @@ private fun completionFraction(schedule: ScheduleResponse): Float {
     return schedule.progress.count { it.isCompleted }.toFloat() / schedule.progress.size
 }
 
+// Haladás sáv és szöveges összegzés (pl. 2 of 5 completed).
 @Composable
 private fun ProgressCard(schedule: ScheduleResponse) {
     val fraction = completionFraction(schedule)
@@ -261,6 +290,7 @@ private fun ProgressCard(schedule: ScheduleResponse) {
     }
 }
 
+// A résztvevők listája (ha van).
 @Composable
 private fun ParticipantsCard(schedule: ScheduleResponse) {
     if (schedule.participants.isEmpty()) return
@@ -271,6 +301,7 @@ private fun ParticipantsCard(schedule: ScheduleResponse) {
     }
 }
 
+// Jegyzet: szerkesztő módban beviteli mező Save és Cancel gombbal, egyébként a szöveg és az Edit notes gomb.
 @Composable
 private fun NotesCard(
     notes: String?,
@@ -323,6 +354,7 @@ private fun NotesCard(
     }
 }
 
+// Korábbi tevékenységek (haladás-bejegyzések) időrendben, a legfrissebb elöl.
 @Composable
 private fun RecentActivities(progress: List<ProgressResponseDto>) {
     SectionCard("Recent activities") {
